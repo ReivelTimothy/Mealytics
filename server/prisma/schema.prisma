@@ -8,3 +8,109 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  user
+  admin
+
+  @@map("user_role")
+}
+
+enum IngredientUnit {
+  g
+  ml
+  butir
+  lembar
+  buah
+  kaleng
+  kantong
+
+  @@map("ingredient_unit")
+}
+
+model User {
+  /// Supabase Auth supplies this UUID. The migration references auth.users.
+  id          String                  @id @db.Uuid
+  username    String                  @unique
+  role        UserRole                @default(user)
+  lastLoginAt DateTime?               @map("last_login_at") @db.Timestamptz(3)
+  createdAt   DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime                @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt   DateTime?               @map("deleted_at") @db.Timestamptz(3)
+  histories   RecommendationHistory[]
+
+  @@index([deletedAt, createdAt])
+  @@map("users")
+}
+
+model Recipe {
+  id                    String                 @id @default(cuid())
+  name                  String                 @map("nama_menu")
+  category              String
+  loves                 Int                    @default(0)
+  keyIngredients        String                 @map("bahan_kunci")
+  baseServings          Int                    @map("porsi_acuan")
+  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt             DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  ingredients           RecipeIngredient[]
+  recommendationDetails RecommendationDetail[]
+
+  @@index([deletedAt, category])
+  @@map("recipes")
+}
+
+model Ingredient {
+  id                String             @id
+  name              String             @map("nama_bahan")
+  referenceQuantity Decimal            @map("jumlah_acuan") @db.Decimal(16, 6)
+  unit              IngredientUnit     @map("satuan")
+  referencePrice    Decimal            @map("harga_acuan") @db.Decimal(18, 2)
+  usages            RecipeIngredient[]
+
+  @@map("ingredients")
+}
+
+model RecipeIngredient {
+  id           BigInt     @id @default(autoincrement())
+  recipeId     String     @map("recipe_id")
+  ingredientId String     @map("ingredient_id")
+  quantity     Decimal    @map("jumlah_pakai") @db.Decimal(16, 6)
+  originalText String     @map("bahan_pada_resep")
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  // The same ingredient can occur in several steps.
+  @@index([recipeId, ingredientId])
+  @@index([ingredientId])
+  @@map("recipe_ingredients")
+}
+
+model RecommendationHistory {
+  id              String                 @id @default(uuid()) @db.Uuid
+  userId          String                 @map("user_id") @db.Uuid
+  budget          Decimal                @db.Decimal(18, 2)
+  peopleCount     Int                    @map("jumlah_orang")
+  totalCost       Decimal                @map("total_biaya") @db.Decimal(18, 2)
+  remainingBudget Decimal                @map("sisa_budget") @db.Decimal(18, 2)
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  user            User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  details         RecommendationDetail[]
+
+  @@index([userId, createdAt])
+  @@map("recommendation_histories")
+}
+
+model RecommendationDetail {
+  id               String                @id @default(uuid()) @db.Uuid
+  historyId        String                @map("history_id") @db.Uuid
+  recipeId         String                @map("recipe_id")
+  servings         Int                   @map("jumlah_porsi")
+  menuCost         Decimal               @map("biaya_menu") @db.Decimal(18, 2)
+  menuNameSnapshot String                @map("nama_menu_snapshot")
+  history          RecommendationHistory @relation(fields: [historyId], references: [id], onDelete: Cascade)
+  recipe           Recipe                @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+
+  @@index([historyId])
+  @@index([recipeId])
+  @@map("recommendation_details")
+}
