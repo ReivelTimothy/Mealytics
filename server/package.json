@@ -14,7 +14,10 @@
     "prebuild": "prisma generate",
     "predev": "prisma generate",
     "pretest": "prisma generate",
-    "pretypecheck": "prisma generate"
+    "pretypecheck": "prisma generate",
+    "db:seed": "node prisma/dataset.mjs seed",
+    "db:verify": "node prisma/dataset.mjs verify",
+    "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",
