@@ -3,7 +3,7 @@
 **Visual reference:** approved `remix-mealytics.zip` PoC (provided 2027-01-01).  
 **Design direction:** Nusantara Recipe Book — warm editorial workspace with a cookbook-inspired sidebar, forest green accents, parchment surfaces, and Indonesian food photography.
 
-This document is the visual source of truth for the Mealytics client. It is derived from the supplied PoC's CSS and React components, not from the earlier Fresh Kitchen, Meal Studio, or Warm Editorial drafts. Keep the approved visual identity when migrating to the existing PERN application. This is a specification; it does not assert that the main repository already implements the design.
+This document is the visual source of truth for the Mealytics client. It is derived from the supplied PoC's CSS and React components, not from the earlier Fresh Kitchen, Meal Studio, or Warm Editorial drafts. Keep the approved visual identity when migrating to the existing PERN application. This specification incorporates the UI Foundation decisions agreed on 2027-01-02: shadcn/ui with Base UI/base-maia, a shared desktop/mobile header, and animated recipe-book navigation. It supersedes the PoC's always-open desktop sidebar. The main repository and build must still be verified; this is not a claim that all feature UIs are complete.
 
 ## 1. Design principles
 
@@ -57,7 +57,8 @@ The following semantic aliases centralize the repeated hard-coded PoC colors. Th
 | border-hover | #BFB199 | Input hover |
 | text | #223020 | Default text |
 | heading | #1F341C | Headings, strong price |
-| text-muted | #615A4D | Descriptions |
+| muted-foreground | #615A4D | Descriptions; use `text-muted-foreground` |
+| muted | #F7F2E7 | Muted surface; use `bg-muted`, not `text-muted` |
 | text-secondary | #6F6554 | Metadata and secondary labels |
 | text-label | #2D3827 | Form labels |
 | primary | #2C4E27 | Main buttons, links, checks, progress |
@@ -69,7 +70,7 @@ The following semantic aliases centralize the repeated hard-coded PoC colors. Th
 | hero-text | #FBF5E6 | Hero body on dark backdrop |
 | hero-accent | #DFCB83 | Restrained warm gold accent |
 | hero-cta | #F8F1E1 | Cream hero CTA |
-| sidebar-mobile | #4F2B17 | Mobile top bar |
+| sidebar-mobile | #4F2B17 | Legacy/deep leather accent; shared header uses leather texture |
 | sidebar-text | #3A3026 | Inactive navigation |
 | sidebar-icon | #6C5944 | Inactive icon |
 | sidebar-hover | #EDE4D1 | Parchment navigation hover |
@@ -139,7 +140,7 @@ Values are based on actual component classes, with line-height recommendations t
 | Small category label | 11 px | 11 px | 600 | 1.4 |
 | KPI price | 18 px | 20 px | 600–700 | 1.3 |
 | Sidebar wordmark | 26 px | 26 px | 700 | 1.0 |
-| Mobile wordmark | 18 px | — | 700 | 1.4 |
+| Shared header wordmark | 20 px | 24 px at sm | 700 | 1.4 |
 
 Use tight tracking on display titles. Do not make all interface text serif. On small touch devices, prefer 16 px editable input text and avoid truncating important names, prices or CTA text.
 
@@ -150,9 +151,9 @@ Use Tailwind's default 4 px spacing scale (allow source-established half steps s
 | Element | Reference specification |
 | --- | --- |
 | Content maximum width | max-w-6xl (72 rem / 1,152 px) |
-| Desktop sidebar | 272 px wide; sticky top; viewport-height |
+| Desktop sidebar | 272 px open; 0 px closed; sticky below 56 px header |
 | Sidebar spine | 28 px wide |
-| Mobile header | 56 px high; sticky top |
+| Shared header | 56 px high; sticky top on desktop and mobile |
 | Mobile drawer | 280 px max width; cap at 85vw |
 | Main padding | 16 px horizontal / 24 px vertical; sm horizontal 28 px; lg horizontal 40 px and vertical 32 px |
 | Main section gap | 24 px |
@@ -162,7 +163,7 @@ Use Tailwind's default 4 px spacing scale (allow source-established half steps s
 | Card grid gap | 16 px; quick actions 14 px |
 | Table cell | 12 px vertical; 12–20 px horizontal |
 | Border | 1 px warm neutral |
-| Card radius | 16 px (rounded-2xl) |
+| Card radius | 16 px target (`rounded-panel`); shadcn preset radius utilities are relative to --radius, so use explicit panel token if necessary |
 | Hero/outer sidebar radius | 22 px |
 | Input/select radius | 12 px |
 | Compact chip radius | 8–12 px |
@@ -190,18 +191,18 @@ Restrict strong shadows to the decorative sidebar and hero. Prefer 150–200 ms 
 
 ### Desktop (lg and above)
 
-Use a persistent left recipe-book sidebar, not a top-only navigation bar. The main workspace is a flexible column with centered max-width content and footer. The planner uses a 12-column grid: form 4 columns (sticky top 24 px where appropriate), results 8 columns; 24 px gap.
+Use a shared sticky leather header, with book-open/book toggle on the left, centered Mealytics wordmark and chef-hat icon, and Planner shortcut on the right. The 272 px recipe-book sidebar is open by default below the header and collapses to 0 px when closed; no collapsed spine rail remains. The main workspace expands and retains centered max-width content and footer. The planner uses a 12-column grid: form 4 columns (sticky top 24 px where appropriate), results 8 columns; 24 px gap.
 
 ### Mobile and tablet (below lg)
 
-Use the sticky compact leather header: hamburger button, centered Mealytics wordmark, Planner shortcut. Open the same sidebar as a slide-over drawer with black 45% backdrop and close action. Stack planner form above results, and remove sticky behavior when it would obstruct content. Close drawer on navigation. Preserve meaningful focus on close and return it to the trigger.
+Use the same sticky leather Header component and book icon, brand and Planner shortcut as desktop. The sidebar is a native dialog drawer below the header, closed by default; open it at width min(280px, 85vw) with black 45% backdrop and close action. Stack planner form above results, and remove sticky behavior when it would obstruct content. Close drawer on navigation. Preserve meaningful focus on close and return it to the trigger.
 
 | Tailwind breakpoint | Width | Layout |
 | --- | --- | --- |
-| Base | below 640 px | Single column; mobile header; tables scroll locally |
+| Base | below 640 px | Single column; shared header and mobile drawer; tables scroll locally |
 | sm | 640 px | Home grids 2 columns; compact filter row where space permits |
 | md | 768 px | Expand recipe details into image/details grid as width allows |
-| lg | 1,024 px | Persistent 272 px sidebar; planner 4/8 split |
+| lg | 1,024 px | Collapsible 272 px sidebar; planner 4/8 split |
 | xl | 1,280 px | Home featured and quick-action grids 4 columns where they fit |
 | 2xl | 1,536 px | Retain 1,152 px content maximum |
 
@@ -218,7 +219,13 @@ The distinctive visual structure from Sidebar.tsx is approved:
 6. Optional extra navigation groups only if their functionality is approved. Never show dead admin/login links.
 7. Footer uses thin parchment border and Fraunces wordmark.
 
-Use the existing CSS textures `.leather-surface`, `.leather-spine`, `.parchment-page`, `.brush-active-bg` and `.canvas-warm`; preserve their values below. Put decorative pieces inside a shared layout component rather than reproducing them in every page.
+Use the existing CSS textures `.leather-surface`, `.leather-spine`, `.parchment-page`, `.brush-active-bg` and `.canvas-warm`; retain their values in client/src/index.css. Put decorative pieces inside the shared layout components instead of reproducing them in every page.
+
+### Book animation (UI Foundation)
+
+- Shared components: AppLayout.tsx, Header.tsx, Sidebar.tsx, BookCover.tsx and Footer.tsx. useSidebarNavigation.ts coordinates the responsive state and native dialog lifecycle using useMediaQuery.
+- Cover has a gold frame and Mealytics title, left hinge, perspective 1200 px, backface hidden, rotating from 0deg closed to -110deg open. Opening: expand/slide for 200 ms, then rotate for 350 ms. Closing: rotate first for 350 ms, then collapse/slide for 200 ms. Total target 550 ms; desktop width ends at zero and header toggle remains available.
+- Mobile drawer uses native dialog with 45% backdrop, backdrop/Escape close, closes on selecting navigation and switching to desktop. Use reduced-motion CSS to remove duration/delay; browsers without modern dialog transitions may fall back to immediate open/close. Keep hidden content inaccessible and preserve usable focus. The animation is decorative; it must not block navigation or cause overflow.
 
 ## 6. Page layout specifications
 
@@ -234,7 +241,7 @@ Reference: src/components/BerandaView.tsx.
 - Featured/popular menu grid: 1/2/4 responsive, 4:3 food image, name, warm category chip, portions and estimated cost.
 - A home page is a UI entry point, not a requirement for authentication. Use popularity only if the data supports it; otherwise label a curated list honestly.
 
-### 6.2 Katalog Menu — suggested /menus
+### 6.2 Katalog Menu — /catalog
 
 Reference: src/components/MenuCatalogView.tsx.
 
@@ -290,23 +297,23 @@ Reference: ShoppingListView.tsx.
 - Empty state CTA returns to planner when no selection exists.
 - Export location (client or server) follows architecture and feature contract, not the visual PoC's implementation.
 
-### 6.7 Other screens present in approved PoC — conditional
+### 6.7 Separately approved UI screens and conditional PoC screens
 
-The archive also contains HistoryView and DataAdminViews (management menus/ingredients, favorites, statistics, profile). Their visual language can serve as a reference **only if those features are approved separately**. Approval of a visual PoC does not by itself expand MVP requirements.
+Authentication UI, user dashboard UI and admin dashboard UI are separately approved presentation tasks. Reuse the shared theme and primitives; do not imply real authentication, authorization or backend data until integrated. The archive also contains HistoryView and DataAdminViews (management menus/ingredients, favorites, statistics, profile); history, favorites, profile and statistics remain conditional on explicit feature approval.
 
 - History: compact two-column list/cards with date and summary; stack on mobile.
 - Favorites: reuse featured food cards and empty state.
 - Admin: existing parchment tables and labeled forms; statistics reuse warm KPI panels and data colors.
 - Profile: compact form within max-w-2xl.
-- No login page or authorization feature is introduced by this design task.
+- Login/register UI: use labeled form fields, password controls where required, validation and loading/error states; no real login or authorization is introduced by UI-only implementation.
 
 ## 7. Shared components and UI states
 
-Implement or extract the following as reusable React components as needed. Names are suggested; check the existing code before creating duplicate components.
+Use shadcn/ui with Base UI/base-maia for shared primitives under components/ui/. The chosen current inventory includes badge, button, card, checkbox, empty, field, input-group, input, label, pagination, progress, radio-group, select, separator, skeleton, sonner, spinner, table, tabs, textarea. Add other registry components only when needed. Custom layout and feature compositions retain PascalCase. Check existing source before adding any duplicate.
 
 | Component | Visual contract |
 | --- | --- |
-| AppShell / Sidebar / MobileHeader | Cookbook shell specified above |
+| AppLayout / Header / Sidebar / BookCover / Footer | Shared cookbook shell and animation specified above |
 | PageHeader | Plus Jakarta Sans title; short muted subtitle |
 | Button | Forest green primary pill; cream/white secondary with warm border; text/ghost tertiary; red only for destructive actions |
 | Input / Select | White surface, warm border, rounded-xl, visible label + accessible error |
@@ -333,198 +340,71 @@ Common visual states:
 
 ## 8. Icons, imagery and language
 
-- Use Lucide React (the PoC uses lucide-react); install it in the main client workspace only after coordinating the package change if it is not already installed.
+- Use Lucide React (the PoC uses lucide-react) and configure components.json iconLibrary to lucide for future registry additions. Inspect existing generated imports; do not install alternative icon sets just for one component.
 - Use 16–20 px outline icons for ordinary actions, 18 px sidebar icons, 1.75–2 stroke where specified. Reserve the PoC's decorative leaf, botanical art, leather stitching and binder rings for the shell and home visual treatment.
 - Approved food-image references are in the archive's src/assets/images directory, e.g. hero_woku_dark_1798810148561.jpg, hero_indonesian_spread_1798652261541.jpg, dish_ayam_kecap_1798810150400.jpg, dish_ayam_mentega_1798810148495.jpg, and the supplied chicken/noodle images.
 - Reuse the supplied assets when suitable and authorized. Load via Vite static imports or deliberate public asset paths, not hard-coded /src development URLs. Optimize large images and verify production build URLs.
 - Use correct food photography where available. If a representative fallback is not the exact recipe, label it as illustration or use a neutral icon placeholder; do not write misleading alt text. Use decorative images with empty alt only when equivalent information is available nearby.
 - Use natural editorial food shots with warm, appetizing tones; keep the dark hero scrim readable on all slides.
-- Use Intl.NumberFormat with id-ID for Rupiah and agreed precision. Format quantity and percentage consistently, use real unit labels, and label costs as estimasi. Never use formatting as the source of calculation.
+- Use shared formatCurrency and formatNumber utilities in client/src/utils/ (Intl.NumberFormat with id-ID) for Rupiah and agreed precision. Format quantity and percentage consistently, use real unit labels, and label costs as estimasi. Never use formatting as the source of calculation.
 
-## 9. Tailwind CSS 4 implementation reference
+## 9. Tailwind CSS 4 and shadcn implementation reference
 
-Centralize the following in client/src/index.css (merge with existing config; do not delete unrelated styles). The core theme and texture CSS below are copied from the supplied PoC. Semantic aliases are added so feature code can use stable utilities rather than hard-coded hex values.
+The complete current styling belongs in client/src/index.css; do not replace it with the old PoC stylesheet or a registry starter. Use the existing custom @theme for brand, parchment, leather, surface, hero, feedback, allocation colors, typography, radius and shadow tokens. Shadcn semantic variables belong in :root and map to Tailwind via @theme inline. Preserve all recipe-book textures and animation selectors.
 
-Use utility classes like bg-canvas, bg-surface, text-heading, bg-primary, hover:bg-primary-hover, text-primary-foreground, border-card-border, font-display, font-serif and font-mono. For gradients, texture geometry, and data-series colors use shared CSS/classes or a centralized visual module. Do not repeat raw colors for each feature.
+| Shadcn variable | Value |
+| --- | --- |
+| background / foreground | #F6F1E6 / #223020 |
+| card / card-foreground | #FDFBF6 / #223020 |
+| popover / popover-foreground | #FDFBF6 / #223020 |
+| primary / primary-foreground | #2C4E27 / #FDFBF6 |
+| secondary / secondary-foreground | #F3EDE0 / #2C4E27 |
+| muted / muted-foreground | #F7F2E7 / #615A4D |
+| accent / accent-foreground | #EDF4E7 / #1F3A1C |
+| destructive / destructive-foreground | #982F22 / #FFFFFF |
+| border / input / ring | #E6DECE / #DDD2BE / #2C4E27 |
+| chart-1 through chart-5 | First five allocation colors in section 2.4 |
+| sidebar / sidebar-foreground | #FAF6EC / #3A3026 |
+| sidebar-primary / sidebar-primary-foreground | #2C4E27 / #FDFBF6 |
+| sidebar-accent / sidebar-accent-foreground | #EDE4D1 / #3A3026 |
+| sidebar-border / sidebar-ring | #D5C7AD / #2C4E27 |
+| radius | 0.75rem (shadcn relative radius scale) |
 
+The shadcn sidebar tokens support generic primitives; the actual Mealytics sidebar uses its existing custom leather and parchment classes. The custom radius-panel (16px), radius-hero (22px) and radius-control (12px) remain independent of shadcn's radius scale.
+
+Use bg-background/text-foreground, bg-card/text-card-foreground, bg-muted/text-muted-foreground, bg-primary/text-primary-foreground, border-border and ring-ring. The old text-muted utility is not a description color: muted is a background token. Keep custom utilities such as bg-canvas, bg-surface, text-heading, hover:bg-primary-hover, border-card-border and font-display where appropriate. Do not duplicate --color-foreground, --color-muted, --color-primary or --color-primary-foreground in custom @theme; those map from the semantic values. Example mapping:
 
 ```css
-@import "tailwindcss";
-
-@theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --color-brand-50: #f2f7ee;
-  --color-brand-100: #e0ecd7;
-  --color-brand-200: #c3dab5;
-  --color-brand-600: #3d6b35;
-  --color-brand-700: #2c4e27;
-  --color-brand-800: #20391c;
-  --color-brand-900: #192d16;
-
-  --color-parchment-50: #fdfbf6;
-  --color-parchment-100: #faf6ec;
-  --color-parchment-200: #f3ede0;
-  --color-parchment-300: #e6dcc8;
-  --color-parchment-400: #d5c7ad;
-
-  --color-leather-600: #7c4a2b;
-  --color-leather-700: #60361d;
-  --color-leather-800: #492613;
-  --color-leather-900: #341a0b;
-  /* Semantic aliases from repeated PoC component colors */
-  --color-canvas: #f6f1e6;
-  --color-surface: #fdfbf6;
-  --color-surface-muted: #f7f2e7;
-  --color-surface-input: #ffffff;
-  --color-surface-hover: #f4eee0;
-  --color-card-border: #e6dece;
-  --color-input-border: #ddd2be;
-  --color-divider: #efe7d8;
-  --color-control-hover: #bfb199;
-  --color-foreground: #223020;
-  --color-heading: #1f341c;
-  --color-muted: #615a4d;
-  --color-secondary-text: #6f6554;
-  --color-label: #2d3827;
-  --color-primary: #2c4e27;
-  --color-primary-hover: #20391c;
-  --color-primary-foreground: #fdfbf6;
-  --color-selected: #edf4e7;
-  --color-selected-foreground: #1f3a1c;
-  --color-hero: #1f351c;
-  --color-hero-text: #fbf5e6;
-  --color-hero-accent: #dfcb83;
-  --color-hero-cta: #f8f1e1;
-  --color-sidebar-mobile: #4f2b17;
-  --color-sidebar-text: #3a3026;
-  --color-sidebar-icon: #6c5944;
-  --color-sidebar-hover: #ede4d1;
-  --color-success: #2c4e27;
-  --color-success-bg: #edf4e7;
-  --color-success-border: #c3dab5;
-  --color-warning: #704f18;
-  --color-warning-icon: #9c6419;
-  --color-warning-bg: #fbf3df;
-  --color-warning-border: #e5cfa3;
-  --color-error: #982f22;
-  --color-error-bg: #fcf0ed;
-  --color-error-border: #e8bfb7;
-  --color-info: #5e5446;
-  --color-info-bg: #f7f2e7;
-  --color-info-border: #e6dece;
-  --color-allocation-1: #2c4e27;
-  --color-allocation-2: #56783d;
-  --color-allocation-3: #8c552c;
-  --color-allocation-4: #b47c2d;
-  --color-allocation-5: #5a4636;
-  --color-allocation-6: #3f6956;
-  --color-allocation-reserve: #eee7d8;
-  --radius-panel: 16px;
-  --radius-hero: 22px;
-  --radius-control: 12px;
-  --shadow-panel: 0 2px 10px rgba(64, 46, 24, 0.05);
-  --shadow-panel-hover: 0 8px 20px -8px rgba(40, 56, 30, 0.14);
-
+@theme inline {
+  --font-heading: var(--font-display);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
 }
-
-@layer base {
-  html {
-    font-family: var(--font-sans);
-    color: #223020;
-    background-color: #f6f1e6;
-  }
-
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    text-wrap: balance;
-  }
-
-  button, a, input, select {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf6ec];
-  }
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Warm leather cover texture for the recipe-book sidebar */
-.leather-surface {
-  background-color: #56301b;
-  background-image:
-    radial-gradient(circle at 20% 15%, rgba(155, 96, 56, 0.28), transparent 55%),
-    radial-gradient(circle at 85% 90%, rgba(35, 16, 6, 0.5), transparent 60%),
-    linear-gradient(180deg, #653920 0%, #4d2916 55%, #3d1f0f 100%);
-}
-
-.leather-spine {
-  background: linear-gradient(
-    90deg,
-    #2a1409 0%,
-    #4c2814 28%,
-    #6a3a20 48%,
-    #472412 72%,
-    #2a1409 100%
-  );
-  box-shadow: inset -2px 0 6px rgba(0, 0, 0, 0.45);
-}
-
-.parchment-page {
-  background-color: #faf5ea;
-  background-image:
-    radial-gradient(ellipse at top left, rgba(255, 253, 247, 0.9), transparent 65%),
-    linear-gradient(180deg, #fbf7ee 0%, #f6efe0 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 2px 10px rgba(48, 28, 12, 0.14);
-}
-
-.brush-active-bg {
-  background-color: #2f5129;
-  background-image: linear-gradient(90deg, #274522 0%, #34592d 70%, #2d4e27 100%);
-  clip-path: polygon(
-    0% 6%,
-    3% 2%,
-    96% 4%,
-    100% 18%,
-    97% 48%,
-    100% 82%,
-    95% 96%,
-    2% 94%,
-    0% 78%,
-    1.5% 42%
-  );
-}
-
-.canvas-warm {
-  background-color: #f6f1e6;
-  background-image:
-    radial-gradient(circle at 85% 8%, rgba(217, 206, 182, 0.25), transparent 36%),
-    radial-gradient(circle at 15% 92%, rgba(208, 220, 198, 0.22), transparent 40%);
-}
-
 ```
 
-Example:
+Keep @import "tailwindcss", @import "tw-animate-css", and @import "shadcn/tailwind.css" in the configured CSS. Fonts load through client/index.html (or approved local font files); do not reintroduce Figtree or its font-sans override. Keep light theme and remove the default neutral dark palette. Preserve the generated @custom-variant dark where needed by existing utility classes, without adding a dark mode feature.
+
+Example of composition with the existing shared UI:
+
 ```tsx
-<section className="rounded-panel border border-card-border bg-surface p-6 shadow-panel">
-  <h2 className="font-display text-base font-bold text-heading">
-    Parameter Rencana Menu
-  </h2>
-  <button
-    type="button"
-    className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover"
-  >
-    Cari Rekomendasi Menu
-  </button>
-</section>
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+<Card className="rounded-panel border-card-border bg-card shadow-panel">
+  <CardHeader>
+    <CardTitle className="font-display text-base font-bold text-heading">
+      Parameter Rencana Menu
+    </CardTitle>
+  </CardHeader>
+  <CardContent>
+    <Button className="w-full">Cari Rekomendasi Menu</Button>
+  </CardContent>
+</Card>
 ```
 
-Use the source Google Fonts link in client/index.html or equivalent locally hosted font definitions. The example centralizes styles and is not a claim that the CSS is already integrated into the main repository.
+Default Button uses forest green, full pill, bold 14px text, 44px height, darker green hover; outline uses white and warm border, secondary uses parchment, ghost uses selected green surface on hover and destructive uses solid red with white text. Other generated components inherit semantic colors but may need individual spacing/radius/accessibility adjustments to meet this document. Avoid blindly replacing customized component files when adding another registry item.
 
 ## 10. Accessibility and implementation acceptance
 
@@ -536,7 +416,7 @@ Use the source Google Fonts link in client/index.html or equivalent locally host
 - Ensure mobile content and tables remain readable. Use responsive wraps for titles, options and actions, including long Indonesian dish names and large currency amounts.
 - Compare core pages against the approved PoC at representative widths before merging. Test normal, loading, empty, inactive/selected, low-budget/infeasible, error, expanded/collapsed and checked states.
 - Preserve existing PERN architecture: the PoC is a visual reference, not authorization to move recommendation algorithms or database queries into React. Replace direct Supabase/browser CSV data paths with agreed Axios + Express + Prisma integration. Reuse supplied UI/assets only as appropriate.
-- A design system foundation issue is done when this document, centralized theme, reusable shell/components as needed, and AGENTS.md reference are aligned. Individual features remain separately implemented and tested.
+- A design system foundation issue is done when this document, centralized theme, shared shell, component inventory, global hooks/utilities and AGENTS.md references are aligned, temporary showcases are removed, and the client build and responsive interaction checks are completed. Individual features remain separately implemented and tested.
 
 ## 11. Source traceability
 
@@ -555,4 +435,4 @@ Use the source Google Fonts link in client/index.html or equivalent locally host
 | src/components/HistoryView.tsx, DataAdminViews.tsx | Optional additional-screen visual references only |
 | src/lib/menuVisuals.ts | Allocation palette and food image mapping |
 
-Source inspection was used to extract the visual design; pixel-level browser verification of the PoC has not been performed. Semantic aliases, accessibility fixes, and proposed routes are documented normalization choices rather than additional features.
+Source inspection was used to extract the initial visual design; later UI Foundation decisions supersede the original shell and CSS reference as documented above. The supplied implementation snippets and reported progress informed this update; the live repository/build and pixel-level fidelity have not been independently verified.

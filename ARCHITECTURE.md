@@ -4,7 +4,7 @@
 
 Mealytics is a meal recommendation application that helps users select combinations of meals according to their total budget, number of people, and requested number of distinct meals. It also provides a menu catalog, recipe details, estimated ingredient costs, budget adjustment, and shopping lists with CSV export.
 
-This document defines the agreed development architecture and proposed API conventions. It does not imply that every feature or directory has already been implemented. Authentication, favorites, history, and an admin dashboard are outside the initial MVP unless separately approved.
+This document defines the agreed development architecture and proposed API conventions. It does not imply that every feature or directory has already been implemented. Authentication UI, user dashboard UI and admin dashboard UI have separately approved presentation tasks. Authentication/authorization, persistence and dashboard API functionality are not implied by those UI tasks; agree on their contracts separately. Favorites and history remain conditional on explicit requirements.
 
 ## 2. Technology stack
 
@@ -12,7 +12,10 @@ This document defines the agreed development architecture and proposed API conve
 | --- | --- |
 | Repository | npm workspaces monorepo |
 | Frontend | React, Vite, TypeScript |
-| Styling | Tailwind CSS |
+| Styling | Tailwind CSS v4 with Mealytics semantic theme |
+| UI primitives | shadcn/ui (Base UI, base-maia preset) |
+| Icons | Lucide React |
+| Notifications | Sonner (available through shadcn) |
 | Client routing | React Router |
 | HTTP client | Axios |
 | Backend | Node.js, Express, TypeScript |
@@ -63,23 +66,40 @@ Mealytics/
 │   ├── src/
 │   │   ├── assets/
 │   │   ├── components/
-│   │   │   ├── ui/
+│   │   │   ├── ui/                    # shadcn registry components
 │   │   │   └── layout/
+│   │   │       ├── AppLayout.tsx
+│   │   │       ├── Header.tsx
+│   │   │       ├── Sidebar.tsx
+│   │   │       ├── BookCover.tsx
+│   │   │       ├── Footer.tsx
+│   │   │       └── useSidebarNavigation.ts
 │   │   ├── features/
+│   │   │   ├── home/
+│   │   │   ├── auth/
+│   │   │   ├── dashboard/
+│   │   │   ├── admin/
 │   │   │   ├── catalog/
 │   │   │   ├── recipe/
 │   │   │   ├── recommendation/
 │   │   │   └── shopping-list/
 │   │   ├── pages/
 │   │   ├── hooks/
+│   │   │   ├── useDebounce.ts
+│   │   │   └── useMediaQuery.ts
+│   │   ├── mocks/                     # temporary typed development data
 │   │   ├── services/
 │   │   │   └── api.ts
 │   │   ├── types/
 │   │   ├── utils/
+│   │   │   ├── formatCurrency.ts
+│   │   │   └── formatNumber.ts
 │   │   ├── App.tsx
 │   │   ├── index.css
 │   │   └── main.tsx
 │   ├── .env.example
+│   ├── components.json
+│   ├── index.html
 │   ├── package.json
 │   └── vite.config.ts
 ├── server/
@@ -112,6 +132,7 @@ Mealytics/
 ├── .gitignore
 ├── AGENTS.md
 ├── ARCHITECTURE.md
+├── DESIGN_SYSTEM.md
 ├── README.md
 ├── package.json
 └── package-lock.json
@@ -139,15 +160,16 @@ Keep app.ts responsible for building and exporting the Express application. Keep
 
 | Directory | Responsibility |
 | --- | --- |
-| components/ui | Shared accessible UI primitives |
-| components/layout | Navbar, footer, page shell |
+| components/ui | Shared shadcn/Base UI primitives; customizations follow the design system |
+| components/layout | Shared Header, recipe-book Sidebar/BookCover, Footer, AppLayout and colocated layout hook |
 | features | Feature-specific components, hooks, API functions, and types |
 | pages | Route-level page composition |
 | hooks | Hooks shared across unrelated features |
 | services/api.ts | Shared Axios instance and base URL configuration |
 | types | Cross-feature TypeScript types |
 | utils | Formatting and small pure utilities |
-| assets | Local visual assets |
+| assets | Local visual assets (images, icons, fonts when needed) |
+| mocks | Explicit, typed development-only fixtures shared by features; feature-only fixtures may be colocated |
 
 Example feature:
 ```text
@@ -165,6 +187,32 @@ features/recommendation/
 ```
 
 Keep request state near the feature that owns it. Reuse shared components and data fetching conventions. Add a global state library only when agreed. Keep presentation responsive, keyboard accessible, and consistent with the design system chosen by the team.
+
+### UI foundation and component composition
+
+- App.tsx owns React Router route composition, using AppLayout and Outlet for pages sharing the cookbook shell. Only one BrowserRouter belongs in the app. Header, Sidebar, BookCover and Footer are reusable shell components. useSidebarNavigation.ts owns desktop/mobile open state, native dialog events, breakpoint transitions and background scroll lock; it calls the global useMediaQuery hook.
+- Shared hooks: useDebounce<T>(value, delay = 300) delays value changes for search; useMediaQuery(query) returns whether a browser media query matches and cleans up its listener. Prefer Tailwind responsive utilities for purely visual layout.
+- Shared display utilities: formatCurrency(value) uses Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }); formatNumber(value, maximumFractionDigits = 2) uses id-ID. Retain numeric values for calculations; do not infer monetary rounding rules from display utilities.
+- shadcn/ui is source-based: registry files live in components/ui/ and dependencies in the client package manifest/root lockfile. Keep base-maia/Base UI, existing named exports, and the configured @/ alias (client/src) in components.json, TypeScript and Vite. Generated code may use the installed cn helper; do not introduce a second helper just for convention. Add only required components using npx shadcn@latest add <component> -c client from the root; inspect prompts and diffs, and preserve custom styles if asked to overwrite.
+- Current selected registry inventory: badge, button, card, checkbox, empty, field, input-group, input, label, pagination, progress, radio-group, select, separator, skeleton, sonner, spinner, table, tabs, textarea. Verify the actual repository before relying on any component. Dialog, accordion and other components may be added later as needed. Use the existing Sonner notification layer if mounted; do not create a parallel toast system.
+- Feature components use composition rather than inheritance: e.g. recommendation/components/CurrencyInput.tsx composes the shared Input/InputGroup, and NumberStepper.tsx composes Input and Button. Promote feature code to shared folders only when a real cross-feature need exists. Create nested components/, hooks/, services/, types/, utils/ and constants/ only as needed.
+- Keep API calls in feature services using the shared Axios instance. Use clearly labeled mocks for UI-only tasks; remove temporary testing showcases and fake data fallbacks before production integration. Do not add an endpoint solely for the landing page: featured menu data can reuse the catalog endpoint.
+
+### Client routes
+
+| Route | Page / status |
+| --- | --- |
+| / | Beranda (HomePage; placeholder until implemented) |
+| /dashboard | User dashboard UI (separately approved; placeholder until implemented) |
+| /catalog | Menu catalog |
+| /catalog/:id | Proposed dedicated detail route, if needed; expandable catalog rows remain preferred |
+| /planner | Meal recommendation planner |
+| /shopping-list | Shopping list |
+| /login, /register | Proposed authentication UI routes; separate task |
+| /admin | Proposed admin dashboard UI route; separate task |
+| * | Not-found route |
+
+The baseline UI shell currently uses placeholder routes for the core navigation; do not describe placeholders as feature completion. Real authentication and authorization require explicit backend contracts and server-side checks. The route paths above are client routes, not Express endpoints.
 
 ## 5. Data model and database workflow
 
@@ -302,7 +350,9 @@ Pricing is an estimate from the dataset, not a guarantee of current retail price
 | --- | --- | --- |
 | Folder | kebab-case | shopping-list |
 | Backend file | kebab-case with role suffix | menu.controller.ts |
-| React component | PascalCase | MenuCard.tsx |
+| React component | PascalCase for custom components | MenuCard.tsx |
+| shadcn registry component | Preserve lowercase registry filename and named export | button.tsx |
+| Client cross-folder import | @/ alias, local files use relative path | @/components/ui/button |
 | React hook | camelCase, use prefix | useMenus.ts |
 | Function and variable | camelCase | calculateTotalCost |
 | Type and interface | PascalCase | MenuResponse |
@@ -338,12 +388,13 @@ Inspect package scripts before running commands. Expected base workflow: npm run
 - Use fixtures, mocked repositories, or an explicitly designated test database. Do not run destructive tests against shared Supabase.
 - Run the relevant tests, type checks and build; report anything that cannot be verified.
 - Document changes to public contracts and include reviewable acceptance criteria.
-- A feature is complete when client, server, applicable data changes, tests, and integration are complete and the pull request is reviewed.
+- A full vertical-slice feature is complete when client, server, applicable data changes, tests, integration and PR review are complete. For explicitly UI-only tasks, completion means the approved presentation, interaction, responsive and accessibility checks, successful client build, and PR review; mock data is not evidence of backend completion.
+- For the UI foundation, verify npm run build -w client, shared header/sidebar, book animation on both breakpoints, Escape/backdrop/focus behavior, reduced motion and representative shadcn component states. Remove temporary UI showcase screens; preserve route placeholders where required. Do not assert verification unless actually run.
 
 ## 11. Collaboration
 
 Use one feature/issue per branch when practical. A feature owner is responsible for its full vertical slice. Agree on API contracts and database schema before dependent features are integrated. Mock data or repositories may be used temporarily while other work is in progress, but the final application reads from Supabase via Express and Prisma.
 
-Use the team's agreed main/develop workflow and Conventional Commits. Prefer feat/*, fix/*, chore/*, docs/*, test/* and refactor/* branch prefixes. Do not combine unrelated changes in one PR. Coordinate edits to shared files, including routes, App.tsx, schema.prisma, migrations and package-lock.json.
+Use main as the shared development/integration branch for now; there is no separate develop or production branch. Create branches from the latest main and open PRs back to main. Merge feat/implement-ui-foundation before starting feat/implement-landing-page and other UI tasks that depend on the shared shell. Use Conventional Commits and prefer feat/*, fix/*, chore/*, docs/*, test/* and refactor/* branch prefixes. Do not combine unrelated changes in one PR. Coordinate edits to shared files, including routes, App.tsx, schema.prisma, migrations and package-lock.json.
 
 See README.md for setup instructions and AGENTS.md for Codex implementation rules.
