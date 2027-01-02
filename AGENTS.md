@@ -7,12 +7,12 @@ These instructions apply to the entire Mealytics repository. Read ARCHITECTURE.m
 ## Project stack and constraints
 
 - Preserve the npm workspaces monorepo: client/ and server/.
-- Use TypeScript, React, Vite, Tailwind CSS, React Router and Axios on the client.
+- Use TypeScript, React, Vite, Tailwind CSS v4, React Router, Axios, shadcn/ui (Base UI, base-maia preset), and Lucide React on the client. Retain the checked-in configuration and installed versions.
 - Use Node.js, Express, TypeScript, Prisma ORM 7 and Supabase PostgreSQL on the server.
 - Use the checked-in dependency versions and package-lock.json. Prefer npm ci at the root.
 - Do not introduce Docker, Python, Zod, ESLint, Prettier, another ORM, or a new state management library without approval.
 - Validate all request inputs at runtime using appropriate existing tools or plain TypeScript. TypeScript types and dropdown controls alone do not provide runtime validation.
-- Keep the MVP focused on the Beranda entry page, catalog, recipe details, meal recommendation, preferences, budget adjustment, shopping lists and export. Do not add login, admin, history, favorites or unrelated features without a matching requirement.
+- Keep the core MVP focused on Beranda, catalog, recipe details, meal recommendation, preferences, budget adjustment, shopping lists and export. Authentication UI, user dashboard UI and admin dashboard UI have separately approved UI implementation tasks; do not infer authorization, persistence, or backend requirements from these UI tasks. Do not add history, favorites or unrelated functionality without a matching requirement.
 
 ## Architecture and folder conventions
 
@@ -23,6 +23,10 @@ These instructions apply to the entire Mealytics repository. Read ARCHITECTURE.m
 - Keep HTTP Request/Response objects out of services, repositories and algorithms.
 - Organize feature-specific client code under client/src/features/<feature>/ and compose pages under client/src/pages/.
 - Reuse existing shared components, layout, Axios configuration and helpers; do not duplicate them.
+- Keep shadcn source files in client/src/components/ui/ with lowercase registry filenames and named exports. Use their existing Base UI APIs and compose them into feature-specific PascalCase components; do not create duplicate Button/Card/Badge implementations.
+- Use the @/ alias for client/src cross-directory imports and relative imports for nearby files. Preserve components.json, TypeScript paths and Vite resolution. Add registry components only when needed, from the client workspace (or with -c client from root); review changes and never overwrite customized components blindly.
+- Place feature-specific components, hooks, services, types, utils and constants within their owning feature, creating subfolders only as needed. Shared hooks currently comprise useDebounce.ts and useMediaQuery.ts. Keep layout-only useSidebarNavigation.ts beside AppLayout.tsx; use the global media query hook instead of duplicating its listener.
+- Keep formatCurrency.ts and formatNumber.ts in client/src/utils/ for display only, using id-ID. Do not use formatted strings or display rounding as a source of business calculations.
 - Keep files small and cohesive when it improves clarity. Avoid premature abstractions, circular dependencies, unnecessary design patterns, and unrelated changes.
 - Preserve app.ts as the Express app module and index.ts as startup/listening.
 - Follow the naming and import conventions in ARCHITECTURE.md. Use English code identifiers. Maintain the existing TypeScript module configuration.
@@ -70,12 +74,12 @@ These instructions apply to the entire Mealytics repository. Read ARCHITECTURE.m
 
 - Follow DESIGN_SYSTEM.md as the visual source of truth. The approved remix-mealytics PoC uses a Nusantara recipe-book theme: brown leather spine, binder rings and parchment navigation, warm cream canvas, forest-green actions, Indonesian culinary photography.
 - Use DM Sans for body/UI, Plus Jakarta Sans for headings, Fraunces for wordmark, and JetBrains Mono for numbers. Use the exact palette, token names, spacing, radius, and layout values in DESIGN_SYSTEM.md.
-- Centralize design tokens in client/src/index.css with Tailwind CSS 4 @theme. Use shared tokens and components rather than duplicating raw hex values, new fonts, arbitrary colors or incompatible component designs. Preserve the shared leather/parchment texture classes.
-- Preserve the responsive cookbook shell: 272 px desktop sidebar; compact 56 px leather mobile header and drawer; centered max-w-6xl content. Planner must use the approved desktop 4/8 form/results split, and stack on mobile. Catalog uses searchable expandable table rows; shopping list uses its consolidated checklist table.
+- Centralize design tokens in client/src/index.css: custom Tailwind v4 @theme tokens, shadcn semantic CSS variables in :root, and @theme inline mappings. Use text-muted-foreground for descriptive text; muted is a background token. Preserve DM Sans, Plus Jakarta Sans, Fraunces and JetBrains Mono; do not restore the preset Figtree font or Neutral palette. Preserve leather/parchment texture classes and use shared utilities instead of repeated hex values.
+- Preserve the responsive cookbook shell: one sticky 56 px leather Header on every device; desktop 272 px sidebar open by default and fully collapsible to 0 px; mobile native dialog drawer (max 280 px or 85vw) below the header, closed by default, with 45% backdrop. Keep the 350 ms 3D book-cover rotation and 200 ms slide/collapse sequence, respect reduced motion, and keep the header book toggle available. Use AppLayout, Header, Sidebar, BookCover and Footer as shared components, not duplicated inside pages. Preserve centered max-w-6xl content, planner 4/8 desktop split and mobile stacking, searchable expandable catalog and consolidated shopping table.
 - Keep Beranda's dark forest-green photo hero, compact quick actions and featured menu cards. Use only functional links and real/clearly labeled data.
 - Use approved food assets (or honest placeholders), accessible Lucide icons, Indonesian UI copy, IDR locale formatting, and consistent estimate labels. Do not install an icon library without checking existing dependencies.
 - Treat the PoC as a visual reference, not the production architecture. Preserve the existing PERN repo, React Router, Express API, Prisma, and npm workspaces. Do not import direct Supabase client access, browser CSV ingestion, frontend recommendation algorithms, Bun lockfiles, or unapproved dependencies from the PoC.
-- Do not implement the PoC's admin, profile, login, favorites, history or statistics merely because those pages are in the archive; create them only under an explicitly approved feature issue.
+- Implement authentication, user dashboard and admin dashboard presentation only under their approved UI issues; mock states must be identified and no fake authorization or backend logic should be represented as functional. Other PoC features (profile, favorites, history, statistics) require explicit approval.
 - Keep the theme light. Do not add an unrelated dashboard style, extra decorative badges, or a new design system without approval.
 - Verify visual fidelity at mobile, tablet and desktop widths; test keyboard navigation, focus, sufficient contrast, 44 px effective touch targets, responsive data tables and reduced motion.
 - Provide meaningful labels, accessible forms, keyboard navigation and responsive layouts.
@@ -94,7 +98,7 @@ These instructions apply to the entire Mealytics repository. Read ARCHITECTURE.m
 
 ## Git and collaboration
 
-- Work within the assigned issue or feature scope. Coordinate shared file changes with their owner.
+- Work within the assigned issue or feature scope. Coordinate shared file changes with their owner. UI foundation is a separate task/branch (feat/implement-ui-foundation); implement landing page (feat/implement-landing-page) and other page UI tasks from updated main after the foundation is merged. UI-only tasks may use temporary mocks and route placeholders, with backend integration deferred to the corresponding issue. Remove development-only component showcases before merging.
 - Use one branch per cohesive issue or related foundation changes, as agreed with the team. Use main as the shared development/integration branch for now. Create task branches from updated main and submit pull requests back to main; do not create develop or production branches unless the team changes the workflow.
 - Use Conventional Commits (feat, fix, docs, chore, refactor, test).
 - Do not modify unrelated files, automatically commit/push, rewrite Git history, or execute destructive Git commands unless the user asks.
