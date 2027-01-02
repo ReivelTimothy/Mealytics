@@ -1,1 +1,488 @@
+
 @import "tailwindcss";
+
+/* ==================================================
+   1. DESIGN TOKENS
+   ================================================== */
+
+@theme {
+  /* Typography */
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand Palette */
+  --color-brand-50: #f2f7ee;
+  --color-brand-100: #e0ecd7;
+  --color-brand-200: #c3dab5;
+  --color-brand-600: #3d6b35;
+  --color-brand-700: #2c4e27;
+  --color-brand-800: #20391c;
+  --color-brand-900: #192d16;
+
+  /* Parchment Palette */
+  --color-parchment-50: #fdfbf6;
+  --color-parchment-100: #faf6ec;
+  --color-parchment-200: #f3ede0;
+  --color-parchment-300: #e6dcc8;
+  --color-parchment-400: #d5c7ad;
+
+  /* Leather Palette */
+  --color-leather-600: #7c4a2b;
+  --color-leather-700: #60361d;
+  --color-leather-800: #492613;
+  --color-leather-900: #341a0b;
+
+  /* Background and Surface */
+  --color-canvas: #f6f1e6;
+  --color-surface: #fdfbf6;
+  --color-surface-muted: #f7f2e7;
+  --color-surface-input: #ffffff;
+  --color-surface-hover: #f4eee0;
+
+  /* Borders */
+  --color-card-border: #e6dece;
+  --color-input-border: #ddd2be;
+  --color-divider: #efe7d8;
+  --color-control-hover: #bfb199;
+
+  /* Text */
+  --color-foreground: #223020;
+  --color-heading: #1f341c;
+  --color-muted: #615a4d;
+  --color-secondary-text: #6f6554;
+  --color-label: #2d3827;
+
+  /* Primary Action */
+  --color-primary: #2c4e27;
+  --color-primary-hover: #20391c;
+  --color-primary-foreground: #fdfbf6;
+
+  /* Selected State */
+  --color-selected: #edf4e7;
+  --color-selected-foreground: #1f3a1c;
+
+  /* Hero */
+  --color-hero: #1f351c;
+  --color-hero-text: #fbf5e6;
+  --color-hero-accent: #dfcb83;
+  --color-hero-cta: #f8f1e1;
+
+  /* Sidebar */
+  --color-sidebar-mobile: #4f2b17;
+  --color-sidebar-text: #3a3026;
+  --color-sidebar-icon: #6c5944;
+  --color-sidebar-hover: #ede4d1;
+
+  /* Success */
+  --color-success: #2c4e27;
+  --color-success-bg: #edf4e7;
+  --color-success-border: #c3dab5;
+
+  /* Warning */
+  --color-warning: #704f18;
+  --color-warning-icon: #9c6419;
+  --color-warning-bg: #fbf3df;
+  --color-warning-border: #e5cfa3;
+
+  /* Error */
+  --color-error: #982f22;
+  --color-error-bg: #fcf0ed;
+  --color-error-border: #e8bfb7;
+
+  /* Information */
+  --color-info: #5e5446;
+  --color-info-bg: #f7f2e7;
+  --color-info-border: #e6dece;
+
+  /* Budget Allocation */
+  --color-allocation-1: #2c4e27;
+  --color-allocation-2: #56783d;
+  --color-allocation-3: #8c552c;
+  --color-allocation-4: #b47c2d;
+  --color-allocation-5: #5a4636;
+  --color-allocation-6: #3f6956;
+  --color-allocation-reserve: #eee7d8;
+
+  /* Border Radius */
+  --radius-panel: 16px;
+  --radius-hero: 22px;
+  --radius-control: 12px;
+
+  /* Shadows */
+  --shadow-panel: 0 2px 10px rgba(64, 46, 24, 0.05);
+  --shadow-compact: 0 2px 8px rgba(64, 46, 24, 0.04);
+  --shadow-panel-hover: 0 8px 20px -8px rgba(40, 56, 30, 0.14);
+  --shadow-hero: 0 12px 30px -12px rgba(31, 53, 28, 0.45);
+  --shadow-sidebar: 4px 0 24px rgba(44, 24, 10, 0.22);
+}
+
+/* ==================================================
+   2. GLOBAL BASE STYLES
+   ================================================== */
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-foreground);
+    background-color: var(--color-canvas);
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--color-heading);
+    text-wrap: balance;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply focus-visible:outline-none
+      focus-visible:ring-2
+      focus-visible:ring-brand-700
+      focus-visible:ring-offset-2
+      focus-visible:ring-offset-parchment-100;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-brand-900);
+  }
+}
+
+/* ==================================================
+   3. RECIPE BOOK TEXTURES
+   ================================================== */
+
+/* Leather cover */
+.leather-surface {
+  background-color: #56301b;
+  background-image:
+    radial-gradient(
+      circle at 20% 15%,
+      rgba(155, 96, 56, 0.28),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 85% 90%,
+      rgba(35, 16, 6, 0.5),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      #653920 0%,
+      #4d2916 55%,
+      #3d1f0f 100%
+    );
+}
+
+/* Leather book spine */
+.leather-spine {
+  background: linear-gradient(
+    90deg,
+    #2a1409 0%,
+    #4c2814 28%,
+    #6a3a20 48%,
+    #472412 72%,
+    #2a1409 100%
+  );
+
+  box-shadow: inset -2px 0 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Inner parchment navigation */
+.parchment-page {
+  background-color: #faf5ea;
+  background-image:
+    radial-gradient(
+      ellipse at top left,
+      rgba(255, 253, 247, 0.9),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      #fbf7ee 0%,
+      #f6efe0 100%
+    );
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 10px rgba(48, 28, 12, 0.14);
+}
+
+/* Brush stroke active navigation */
+.brush-active-bg {
+  background-color: #2f5129;
+  background-image: linear-gradient(
+    90deg,
+    #274522 0%,
+    #34592d 70%,
+    #2d4e27 100%
+  );
+
+  clip-path: polygon(
+    0% 6%,
+    3% 2%,
+    96% 4%,
+    100% 18%,
+    97% 48%,
+    100% 82%,
+    95% 96%,
+    2% 94%,
+    0% 78%,
+    1.5% 42%
+  );
+}
+
+/* Warm workspace background */
+.canvas-warm {
+  background-color: #f6f1e6;
+  background-image:
+    radial-gradient(
+      circle at 85% 8%,
+      rgba(217, 206, 182, 0.25),
+      transparent 36%
+    ),
+    radial-gradient(
+      circle at 15% 92%,
+      rgba(208, 220, 198, 0.22),
+      transparent 40%
+    );
+}
+
+/* ==================================================
+   4. ACCESSIBILITY
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+
+/* ==================================================
+   5. RECIPE BOOK ANIMATION
+   ================================================== */
+
+:root {
+  --book-slide-duration: 200ms;
+  --book-cover-duration: 350ms;
+  --book-total-duration: 550ms;
+}
+
+/* 3D book environment */
+.book-surface {
+  position: relative;
+  perspective: 1200px;
+  isolation: isolate;
+}
+
+/* Front book cover */
+.book-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+
+  overflow: hidden;
+  border-radius: 0 22px 22px 0;
+
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+
+  transform: rotateY(0deg);
+  pointer-events: none;
+
+  box-shadow: 4px 0 16px rgba(44, 24, 10, 0.25);
+
+  transition:
+    transform var(--book-cover-duration) ease-in-out;
+}
+
+/* ==================================================
+   6. DESKTOP RECIPE BOOK
+   ================================================== */
+
+.desktop-book-slot {
+  position: sticky;
+  width: 272px;
+  overflow: hidden;
+
+  transition:
+    width var(--book-slide-duration) ease-in-out;
+}
+
+/* Closing */
+.desktop-book-slot[data-open="false"] {
+  width: 0;
+  transition-delay: var(--book-cover-duration);
+}
+
+/* Opening */
+.desktop-book-slot[data-open="true"] .book-cover {
+  transform: rotateY(-110deg);
+
+  transition-delay: var(--book-slide-duration);
+}
+
+/* Closed cover */
+.desktop-book-slot[data-open="false"] .book-cover {
+  transform: rotateY(0deg);
+  transition-delay: 0ms;
+}
+
+/* ==================================================
+   7. MOBILE RECIPE BOOK DRAWER
+   ================================================== */
+
+.sidebar-drawer {
+  position: fixed;
+
+  inset: 56px auto 0 0;
+
+  width: min(280px, 85vw);
+  max-width: none;
+
+  height: calc(100dvh - 56px);
+  max-height: none;
+
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  overflow: hidden;
+  background: transparent;
+
+  transform: translateX(-100%);
+  opacity: 0;
+
+  /* Close cover before sliding away */
+  transition:
+    transform var(--book-slide-duration)
+      ease-in-out var(--book-cover-duration),
+    opacity var(--book-slide-duration)
+      ease-in-out var(--book-cover-duration),
+    display var(--book-total-duration) allow-discrete,
+    overlay var(--book-total-duration) allow-discrete;
+}
+
+/* Open drawer */
+.sidebar-drawer[open] {
+  transform: translateX(0);
+  opacity: 1;
+
+  /* Slide first, then open the cover */
+  transition:
+    transform var(--book-slide-duration) ease-in-out,
+    opacity var(--book-slide-duration) ease-in-out,
+    display var(--book-total-duration) allow-discrete,
+    overlay var(--book-total-duration) allow-discrete;
+}
+
+/* Open book cover on mobile */
+.sidebar-drawer[open] .book-cover {
+  transform: rotateY(-110deg);
+
+  transition-delay: var(--book-slide-duration);
+}
+
+/* Close book cover on mobile */
+.sidebar-drawer:not([open]) .book-cover {
+  transform: rotateY(0deg);
+  transition-delay: 0ms;
+}
+
+.sidebar-drawer:not([open]) {
+  pointer-events: none;
+}
+
+/* Drawer backdrop */
+.sidebar-drawer::backdrop {
+  background-color: rgb(0 0 0 / 45%);
+  opacity: 0;
+
+  transition:
+    opacity var(--book-slide-duration)
+      ease-in-out var(--book-cover-duration),
+    display var(--book-total-duration) allow-discrete,
+    overlay var(--book-total-duration) allow-discrete;
+}
+
+.sidebar-drawer[open]::backdrop {
+  opacity: 1;
+
+  transition-delay: 0ms;
+}
+
+/* Initial opening animation */
+@starting-style {
+  .sidebar-drawer[open] {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+
+  .sidebar-drawer[open] .book-cover {
+    transform: rotateY(0deg);
+  }
+
+  .sidebar-drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* ==================================================
+   8. BOOK ANIMATION ACCESSIBILITY
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-book-slot,
+  .book-cover,
+  .sidebar-drawer,
+  .sidebar-drawer::backdrop {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
