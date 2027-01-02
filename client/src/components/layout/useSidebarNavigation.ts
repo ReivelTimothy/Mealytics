@@ -2,10 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+
 export function useSidebarNavigation() {
-  const [isDesktop, setIsDesktop] = useState(
-    () => window.matchMedia("(min-width: 1024px)").matches
-  );
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   const [isDesktopOpen, setIsDesktopOpen] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -48,25 +48,13 @@ export function useSidebarNavigation() {
     }
   }
 
-  /* Responsive breakpoint */
+  /* Close mobile drawer when switching to desktop */
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 1024px)");
-
-    function handleBreakpoint(event: MediaQueryListEvent) {
-      setIsDesktop(event.matches);
-
-      if (event.matches) {
-        drawerRef.current?.close();
-        setIsMobileOpen(false);
-      }
+    if (isDesktop) {
+      drawerRef.current?.close();
+      setIsMobileOpen(false);
     }
-
-    mediaQuery.addEventListener("change", handleBreakpoint);
-
-    return () => {
-      mediaQuery.removeEventListener("change", handleBreakpoint);
-    };
-  }, []);
+  }, [isDesktop]);
 
   /* Prevent background scrolling */
   useEffect(() => {
