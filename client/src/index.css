@@ -1,5 +1,8 @@
-
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 /* ==================================================
    1. DESIGN TOKENS
@@ -48,16 +51,12 @@
   --color-control-hover: #bfb199;
 
   /* Text */
-  --color-foreground: #223020;
   --color-heading: #1f341c;
-  --color-muted: #615a4d;
   --color-secondary-text: #6f6554;
   --color-label: #2d3827;
 
   /* Primary Action */
-  --color-primary: #2c4e27;
   --color-primary-hover: #20391c;
-  --color-primary-foreground: #fdfbf6;
 
   /* Selected State */
   --color-selected: #edf4e7;
@@ -118,6 +117,114 @@
   --shadow-sidebar: 4px 0 24px rgba(44, 24, 10, 0.22);
 }
 
+/* Shadcn semantic theme */
+:root {
+  /* Background */
+  --background: #f6f1e6;
+  --foreground: #223020;
+
+  /* Card */
+  --card: #fdfbf6;
+  --card-foreground: #223020;
+
+  /* Popover */
+  --popover: #fdfbf6;
+  --popover-foreground: #223020;
+
+  /* Primary */
+  --primary: #2c4e27;
+  --primary-foreground: #fdfbf6;
+
+  /* Secondary */
+  --secondary: #f3ede0;
+  --secondary-foreground: #2c4e27;
+
+  /* Muted */
+  --muted: #f7f2e7;
+  --muted-foreground: #615a4d;
+
+  /* Accent */
+  --accent: #edf4e7;
+  --accent-foreground: #1f3a1c;
+
+  /* Destructive */
+  --destructive: #982f22;
+  --destructive-foreground: #ffffff;
+
+  /* Borders and inputs */
+  --border: #e6dece;
+  --input: #ddd2be;
+  --ring: #2c4e27;
+
+  /* Chart colors */
+  --chart-1: #2c4e27;
+  --chart-2: #56783d;
+  --chart-3: #8c552c;
+  --chart-4: #b47c2d;
+  --chart-5: #5a4636;
+
+  /* Radius */
+  --radius: 0.75rem;
+
+  /* Shadcn sidebar */
+  --sidebar: #faf6ec;
+  --sidebar-foreground: #3a3026;
+  --sidebar-primary: #2c4e27;
+  --sidebar-primary-foreground: #fdfbf6;
+  --sidebar-accent: #ede4d1;
+  --sidebar-accent-foreground: #3a3026;
+  --sidebar-border: #d5c7ad;
+  --sidebar-ring: #2c4e27;
+
+  /* Recipe book animation */
+  --book-slide-duration: 200ms;
+  --book-cover-duration: 350ms;
+  --book-total-duration: 550ms;
+}
+
+@theme inline {
+  --font-heading: var(--font-display);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
 /* ==================================================
    2. GLOBAL BASE STYLES
    ================================================== */
@@ -125,8 +232,8 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: var(--color-foreground);
-    background-color: var(--color-canvas);
+    color: var(--foreground);
+    background-color: var(--background);
     color-scheme: light;
   }
 
@@ -136,6 +243,7 @@
     min-height: 100vh;
     font-size: 14px;
     line-height: 1.5;
+    @apply bg-background text-foreground;
   }
 
   #root {
@@ -184,6 +292,9 @@
   ::selection {
     background-color: var(--color-brand-200);
     color: var(--color-brand-900);
+  }
+  * {
+    @apply border-border outline-ring/50;
   }
 }
 
@@ -301,17 +412,9 @@
   }
 }
 
-
-
 /* ==================================================
    5. RECIPE BOOK ANIMATION
    ================================================== */
-
-:root {
-  --book-slide-duration: 200ms;
-  --book-cover-duration: 350ms;
-  --book-total-duration: 550ms;
-}
 
 /* 3D book environment */
 .book-surface {
