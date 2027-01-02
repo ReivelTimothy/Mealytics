@@ -5,16 +5,20 @@ import {
   Route,
 } from "react-router-dom";
 
-import AppLayout from "./components/layout/AppLayout";
+import AppLayout from "@/components/layout/AppLayout";
 
-function PlaceholderPage({ title }: { title: string }) {
+interface PlaceholderPageProps {
+  title: string;
+}
+
+function PlaceholderPage({ title }: PlaceholderPageProps) {
   return (
-    <div>
-      <h1 className="font-display text-3xl font-bold">
+    <div className="space-y-2">
+      <h1 className="font-display text-3xl font-bold text-heading">
         {title}
       </h1>
 
-      <p className="mt-2 text-muted">
+      <p className="text-muted-foreground">
         Halaman ini sedang dalam tahap pengembangan.
       </p>
     </div>
